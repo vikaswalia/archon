@@ -9,6 +9,7 @@ interface WorkflowRunGroupProps {
   isDocker?: boolean;
   onCancel: (runId: string) => void;
   onResume?: (runId: string) => void;
+  resumingRunId?: string | null;
   onAbandon?: (runId: string) => void;
   onDelete?: (runId: string) => void;
   onApprove?: (runId: string) => void;
@@ -21,6 +22,7 @@ export function WorkflowRunGroup({
   isDocker,
   onCancel,
   onResume,
+  resumingRunId,
   onAbandon,
   onDelete,
   onApprove,
@@ -56,6 +58,7 @@ export function WorkflowRunGroup({
             isDocker={isDocker}
             onCancel={onCancel}
             onResume={onResume}
+            isResuming={resumingRunId === run.id}
             onAbandon={onAbandon}
             onDelete={onDelete}
             onApprove={onApprove}

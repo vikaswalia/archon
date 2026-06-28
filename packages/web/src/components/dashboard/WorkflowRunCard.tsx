@@ -29,6 +29,7 @@ interface WorkflowRunCardProps {
   isDocker?: boolean;
   onCancel: (runId: string) => void;
   onResume?: (runId: string) => void;
+  isResuming?: boolean;
   onAbandon?: (runId: string) => void;
   onDelete?: (runId: string) => void;
   onApprove?: (runId: string) => void;
@@ -139,6 +140,7 @@ export function WorkflowRunCard({
   isDocker,
   onCancel,
   onResume,
+  isResuming,
   onAbandon,
   onDelete,
   onApprove,
@@ -349,10 +351,11 @@ export function WorkflowRunCard({
               onClick={(): void => {
                 onResume(run.id);
               }}
-              className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-primary/80 hover:bg-primary/10 hover:text-primary transition-colors"
+              disabled={isResuming}
+              className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-primary/80 hover:bg-primary/10 hover:text-primary transition-colors disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
             >
               <PlayCircle className="h-3.5 w-3.5" />
-              Resume
+              {isResuming ? 'Resuming...' : 'Resume'}
             </button>
           )}
           {run.status === 'running' && onAbandon && (

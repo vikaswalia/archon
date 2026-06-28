@@ -268,6 +268,7 @@ export function DashboardPage(): React.ReactElement {
   );
 
   const [actionError, setActionError] = useState<string | null>(null);
+  const [resumingRunId, setResumingRunId] = useState<string | null>(null);
 
   async function runAction(
     action: (runId: string) => Promise<unknown>,
@@ -285,8 +286,15 @@ export function DashboardPage(): React.ReactElement {
 
   const handleCancel = (runId: string): Promise<void> =>
     runAction(cancelWorkflowRun, runId, 'Failed to cancel workflow');
-  const handleResume = (runId: string): Promise<void> =>
-    runAction(resumeWorkflowRun, runId, 'Failed to resume workflow');
+  async function handleResume(runId: string): Promise<void> {
+    if (resumingRunId) return;
+    setResumingRunId(runId);
+    try {
+      await runAction(resumeWorkflowRun, runId, 'Failed to resume workflow');
+    } finally {
+      setResumingRunId(null);
+    }
+  }
   const handleAbandon = (runId: string): Promise<void> =>
     runAction(abandonWorkflowRun, runId, 'Failed to abandon workflow');
   const handleDelete = (runId: string): Promise<void> =>
@@ -377,6 +385,7 @@ export function DashboardPage(): React.ReactElement {
                           isDocker={health?.is_docker}
                           onCancel={handleCancel}
                           onResume={handleResume}
+                          isResuming={resumingRunId === run.id}
                           onAbandon={handleAbandon}
                           onDelete={handleDelete}
                           onApprove={handleApprove}
@@ -394,6 +403,7 @@ export function DashboardPage(): React.ReactElement {
                       isDocker={health?.is_docker}
                       onCancel={handleCancel}
                       onResume={handleResume}
+                      resumingRunId={resumingRunId}
                       onAbandon={handleAbandon}
                       onDelete={handleDelete}
                       onApprove={handleApprove}
